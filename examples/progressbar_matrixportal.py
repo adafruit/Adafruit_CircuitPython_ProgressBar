@@ -6,6 +6,7 @@
 # ############## IMPORTS ###############
 
 # HARDWARE
+import sys
 import time
 
 import board
@@ -17,6 +18,7 @@ import digitalio
 import displayio  # Main display library
 import framebufferio  # For showing things on the display
 import rgbmatrix  # For talking to matrices specifically
+import supervisor
 
 from adafruit_progressbar.horizontalprogressbar import (
     HorizontalFillDirection,
@@ -29,9 +31,11 @@ from adafruit_progressbar.verticalprogressbar import (
 
 # ############## DISPLAY SETUP ###############
 
-# If there was a display before (protomatter, LCD, or E-paper), release it so
-# we can create ours
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 print("Setting up RGB matrix")
 
@@ -61,6 +65,9 @@ matrix = rgbmatrix.RGBMatrix(
 
 # Associate the RGB matrix with a Display so that we can use displayio features
 display = framebufferio.FramebufferDisplay(matrix)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 print("Adding display group")
 group = displayio.Group()  # Create a group to hold all our labels
