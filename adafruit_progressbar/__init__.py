@@ -315,7 +315,7 @@ class ProgressBarBase(displayio.TileGrid):
         """Sets the current displayed value of the widget. This will update the
         `value` property to an approximation based on the allowed range. The calculation
         used to determine the approximate value is
-        `((self.minimum + (self.maximum - self.minimum)) * progress)`.
+        `(self.minimum + (self.maximum - self.minimum) * progress / 100)`.
         For the most accurate representation of a given value, it is recommended to set the
         property "value" to the desired value.
 
@@ -337,7 +337,9 @@ class ProgressBarBase(displayio.TileGrid):
         if not 0.0 <= value <= 100.0:
             raise ValueError("'progress' must be between 0 and 100")
 
-        self.value = (self.minimum + (self.maximum - self.minimum)) * (value * 0.01)
+        # Weighted this way, 0 and 100 give exactly the minimum and maximum
+        ratio = value / 100
+        self.value = self.minimum * (1 - ratio) + self.maximum * ratio
 
     # Bit of a hack to be able to work around the shim "ProgressBar" class
     # to be able to handle values as it used to.
